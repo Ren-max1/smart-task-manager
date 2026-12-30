@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能任务管理系统</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>智能任务管理系统</h1>
+      <p class="subtitle">用 Node.js + Supabase 打造，专注把今天的事做完</p>
+    </header>
+
+    <!-- 新增任务 -->
+    <section class="panel">
+      <form id="task-form" class="task-form">
+        <input
+          id="task-title"
+          class="input"
+          type="text"
+          maxlength="200"
+          placeholder="输入任务内容，例如：完成软件测试实验报告"
+          autocomplete="off"
+        />
+        <select id="task-priority" class="select">
+          <option value="high">高优先级</option>
+          <option value="medium" selected>中优先级</option>
+          <option value="low">低优先级</option>
+        </select>
+        <button type="submit" class="btn btn-primary">添加任务</button>
+      </form>
+      <p id="form-tip" class="form-tip"></p>
+    </section>
+
+    <!-- 筛选 -->
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filters" id="filters">
+          <button class="filter active" data-priority="all">全部</button>
+          <button class="filter" data-priority="high">高</button>
+          <button class="filter" data-priority="medium">中</button>
+          <button class="filter" data-priority="low">低</button>
+        </div>
+        <div class="stats" id="stats">共 0 项 · 已完成 0 项</div>
+      </div>
+
+      <ul id="task-list" class="task-list"></ul>
+      <div id="empty" class="empty">暂无任务，先添加一条吧 👆</div>
+      <div id="loading" class="loading">加载中…</div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
