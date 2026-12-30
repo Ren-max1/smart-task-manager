@@ -27,6 +27,24 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
 const TABLE = 'tasks';
 const PRIORITIES = ['high', 'medium', 'low'];
 
+// 数据库里的 priority 存的是中文值（高/中/低），对外接口统一用 high/medium/low
+// 这样前端、URL 保持英文语义，数据库按实际约束存储
+const TO_DB_PRIORITY = { high: '高', medium: '中', low: '低' };
+const TO_API_PRIORITY = { '高': 'high', '中': 'medium', '低': 'low' };
+
+const toDbPriority = (p) => TO_DB_PRIORITY[p] || p;
+const toDbWhere = (p) => TO_DB_PRIORITY[p] || p;
+
+// 行记录归一化：中文优先级 → 英文，id 统一转成字符串
+function normalizeRow(row) {
+  if (!row) return row;
+  return {
+    ...row,
+    id: String(row.id),
+    priority: TO_API_PRIORITY[row.priority] || row.priority,
+  };
+}
+
 // ---------- 3. 中间件 ----------
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -53,13 +71,13 @@ app.get('/api/tasks', wrap(async (req, res) => {
     if (!PRIORITIES.includes(priority)) {
       return res.status(400).json({ success: false, message: '优先级参数不合法' });
     }
-    query = query.eq('priority', priority);
+    query = query.eq('priority', toDbWhere(priority));
   }
 
   const { data, error } = await query;
   if (error) throw error;
 
-  res.json({ success: true, data });
+  res.json({ success: true, data: data.map(normalizeRow) });
 }));
 
 // 4.2 新增任务
@@ -80,13 +98,13 @@ app.post('/api/tasks', wrap(async (req, res) => {
 
   const { data, error } = await supabase
     .from(TABLE)
-    .insert([{ title, priority }])
+    .insert([{ title, priority: toDbPriority(priority) }])
     .select()
     .single();
 
   if (error) throw error;
 
-  res.status(201).json({ success: true, data });
+  res.status(201).json({ success: true, data: normalizeRow(data) });
 }));
 
 // 4.3 切换完成状态
@@ -109,7 +127,7 @@ app.patch('/api/tasks/:id', wrap(async (req, res) => {
   if (error) throw error;
   if (!data) return res.status(404).json({ success: false, message: '任务不存在' });
 
-  res.json({ success: true, data });
+  res.json({ success: true, data: normalizeRow(data) });
 }));
 
 // 4.4 删除任务
