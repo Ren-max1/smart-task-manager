@@ -29,3 +29,7 @@ create policy "tasks public read"   on public.tasks for select using (true);
 create policy "tasks public insert" on public.tasks for insert with check (true);
 create policy "tasks public update" on public.tasks for update using (true);
 create policy "tasks public delete" on public.tasks for delete using (true);
+
+-- 4. 授予表权限（关键！缺少这一步会出现 permission denied for table tasks）
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on table public.tasks to anon, authenticated, service_role;
